@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit: Sports & Equipment</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #4fc3f7; /* Celeste */
+            --accent-hover: #0091ea;
+            --hover-row-bg: #dff2fd;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .table-container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .category-header {
+            background-color: #eceff1;
+            padding: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-radius: 5px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 20px;
+        }
+
+        thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        thead th:first-child { border-top-left-radius: 10px; }
+        thead th:last-child { border-top-right-radius: 10px; }
+
+        th, td {
+            padding: 14px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* --- HOVER VISUAL --- */
+        tbody tr {
+            transition: all 0.2s ease-in-out;
+            border-left: 5px solid transparent;
+        }
+
+        tbody tr:hover {
+            background-color: var(--hover-row-bg);
+            border-left: 5px solid var(--accent-color);
+            transform: translateX(8px);
+        }
+
+        /* --- BOTÓN CELESTE CON SVG --- */
+        .audio-btn {
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(79, 195, 247, 0.3);
+            padding: 0;
+        }
+
+        .audio-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: white;
+        }
+
+        .audio-btn:hover {
+            background-color: var(--accent-hover);
+            transform: scale(1.15) rotate(-3deg);
+            box-shadow: 0 6px 12px rgba(0, 145, 234, 0.4);
+        }
+
+        .audio-btn:active { transform: scale(0.9); }
+
+        .center-col { text-align: center; width: 80px; }
+
+        @media (max-width: 600px) {
+            th, td { padding: 10px; font-size: 14px; }
+            .audio-btn { width: 35px; height: 35px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="table-container">
+    <h2>Sports and Equipment</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>English</th>
+                <th class="center-col">Audio</th>
+                <th>Español</th>
+            </tr>
+        </thead>
+        <tbody id="vocab-body">
+            </tbody>
+    </table>
+
+    <div class="category-header">Related Verbs</div>
+    <table>
+        <tbody id="verbs-body">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    const sportsData = [
+        ["Endurance", "Resistencia"], ["Hang-gliding", "Ala delta"], ["Tennis", "Tenis"],
+        ["Snowboarding", "Snowboard"], ["Cycling", "Ciclismo"], ["Scuba diving", "Buceo"],
+        ["Rock climbing", "Escalada"], ["Fishing", "Pesca"], ["Motor racing", "Carreras de coches"],
+        ["Rugby", "Rugby"], ["Ice skating", "Patinaje sobre hielo"], ["Football", "Fútbol"],
+        ["Archery", "Tiro con arco"], ["Badminton", "Bádminton"], ["Snooker", "Billar"],
+        ["Boxing", "Boxeo"], ["Golf", "Golf"], ["Pool table", "Mesa de billar"],
+        ["Archery range", "Campo de tiro con arco"], ["Badminton court", "Pista de bádminton"],
+        ["Golf course", "Campo de golf"], ["Boxing ring", "Ring de boxeo"],
+        ["Football pitch/field", "Campos de fútbol"], ["Gloves", "Guantes"],
+        ["Cookery", "Cocina (hobby)"], ["Gardening", "Jardinería"], ["Boots", "Botas"],
+        ["Bow", "Arco"], ["Arrow", "Flecha"], ["Racquet", "Raqueta (bádminton)"],
+        ["Clubs", "Palos de golf"], ["Amusement park", "Parque de atracciones"],
+        ["Roller coaster", "Montaña rusa"], ["Wheel", "Noria"], ["Fencing", "Esgrima"],
+        ["Theatre", "Teatro"], ["Act", "Actuar"], ["Performance", "Actuación"],
+        ["Parachute", "Paracaídas"], ["Parachuting / sky diving", "Paracaidismo"]
+    ];
+
+    const verbsData = [
+        ["to get into shape", "ponerse en forma"], ["to do jogging", "hacer footing"],
+        ["to keep fit", "mantenerse en forma"], ["to set a record", "batir un record"],
+        ["to take up exercise", "empezar a hacer ejercicio"]
+    ];
+
+    function createRows(data, targetId) {
+        const container = document.getElementById(targetId);
+        data.forEach(item => {
+            const row = document.createElement('tr');
+            
+            // Limpieza para nombre de archivo: "Football pitch/field" -> "football_pitch.mp3"
+            let fileName = item[0].split('/')[0].trim().toLowerCase().replace(/\s+/g, '_');
+
+            row.innerHTML = `
+                <td>${item[0]}</td>
+                <td class="center-col">
+                    <button class="audio-btn" title="Play ${item[0]}" onclick="playMp3('${fileName}')">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                </td>
+                <td>${item[1]}</td>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function playMp3(name) {
+        const audioPath = `audio/${name}.mp3`;
+        const audio = new Audio(audioPath);
+        audio.play().catch(err => alert("Audio no encontrado: " + audioPath));
+    }
+
+    // Inicializar tablas
+    createRows(sportsData, 'vocab-body');
+    createRows(verbsData, 'verbs-body');
+</script>
+
+</body>
+</html>
